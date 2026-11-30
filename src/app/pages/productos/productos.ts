@@ -1,5 +1,12 @@
 
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef
+} from '@angular/core';
+
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -23,6 +30,7 @@ import {
 
 @Component({
   selector: 'app-productos',
+  standalone: true,
   imports: [
     CurrencyPipe,
     ReactiveFormsModule,
@@ -31,29 +39,68 @@ import {
   templateUrl: './productos.html',
   styleUrl: './productos.css'
 })
-export class Productos implements OnInit {
+export class Productos implements OnInit, AfterViewInit {
 
+  // ==========================================
+  // REFERENCIA AL LECTOR USB
+  // ==========================================
+
+  @ViewChild('lectorInventario')
+  lectorInventario!: ElementRef<HTMLInputElement>;
+
+  // ==========================================
   // PRODUCTOS
+  // ==========================================
+
   productos: Producto[] = [];
   productosOriginales: Producto[] = [];
 
+  // ==========================================
   // CATEGORÍAS
+  // ==========================================
+
   categorias: Categoria[] = [];
 
-  // BÚSQUEDA
+  // ==========================================
+  // BÚSQUEDA NORMAL
+  // ==========================================
+
   terminoBusqueda = '';
 
+  // ==========================================
+  // LECTOR DE CÓDIGOS DE BARRAS
+  // ==========================================
+
+  codigoEscaneado = '';
+
+  productoEscaneado: Producto | null = null;
+
+  buscandoCodigo = false;
+
+  mensajeEscaneo = '';
+
+  tipoMensajeEscaneo: 'success' | 'error' | '' = '';
+
+  // ==========================================
   // FORMULARIO
+  // ==========================================
+
   productoForm: FormGroup;
 
+  // ==========================================
   // ESTADOS
+  // ==========================================
+
   cargando = true;
   error = false;
   guardando = false;
   mostrarModal = false;
   mensajeError = '';
 
+  // ==========================================
   // EDICIÓN
+  // ==========================================
+
   modoEdicion = false;
   productoEditandoId: number | null = null;
 
@@ -142,7 +189,10 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // INICIALIZACIÓN
+  // ==========================================
+
   ngOnInit(): void {
 
     this.obtenerProductos();
@@ -150,7 +200,30 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
+  // ENFOCAR LECTOR AL ABRIR INVENTARIO
+  // ==========================================
+
+  ngAfterViewInit(): void {
+
+    this.enfocarLector();
+
+  }
+
+  private enfocarLector(): void {
+
+    if (!this.mostrarModal && this.lectorInventario) {
+
+      this.lectorInventario.nativeElement.focus();
+
+    }
+
+  }
+
+  // ==========================================
   // OBTENER PRODUCTOS
+  // ==========================================
+
   obtenerProductos(): void {
 
     this.cargando = true;
@@ -165,6 +238,16 @@ export class Productos implements OnInit {
           this.productosOriginales = [...data];
 
           this.buscarProductos();
+
+          // Actualizar producto escaneado
+          if (this.productoEscaneado) {
+
+            this.productoEscaneado =
+              this.productosOriginales.find(
+                p => p.id === this.productoEscaneado?.id
+              ) ?? null;
+
+          }
 
           this.cargando = false;
 
@@ -186,7 +269,10 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // NORMALIZAR TEXTO
+  // ==========================================
+
   private normalizarTexto(texto: string): string {
 
     return (texto ?? '')
@@ -197,7 +283,10 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // BUSCAR PRODUCTOS EN TIEMPO REAL
+  // ==========================================
+
   buscarProductos(): void {
 
     const termino = this.normalizarTexto(
@@ -235,18 +324,23 @@ export class Productos implements OnInit {
           producto.categoriaNombre ?? ''
         );
 
-        return nombre.includes(termino) ||
-               codigo.includes(termino) ||
-               codigoBarras.includes(termino) ||
-               marca.includes(termino) ||
-               categoria.includes(termino);
+        return (
+          nombre.includes(termino) ||
+          codigo.includes(termino) ||
+          codigoBarras.includes(termino) ||
+          marca.includes(termino) ||
+          categoria.includes(termino)
+        );
 
       }
     );
 
   }
 
+  // ==========================================
   // LIMPIAR BÚSQUEDA
+  // ==========================================
+
   limpiarBusqueda(): void {
 
     this.terminoBusqueda = '';
@@ -255,7 +349,108 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
+  // ESCANEAR CÓDIGO DE BARRAS
+  // ==========================================
+
+  buscarProductoEscaneado(event?: Event): void {
+
+    event?.preventDefault();
+
+    const codigo = this.codigoEscaneado.trim();
+
+    if (!codigo || this.buscandoCodigo) {
+      return;
+    }
+
+    this.buscandoCodigo = true;
+
+    this.mensajeEscaneo = '';
+    this.tipoMensajeEscaneo = '';
+
+    this.productoEscaneado = null;
+
+    this.productoService
+      .obtenerPorCodigoBarras(codigo)
+      .subscribe({
+
+        next: (producto) => {
+
+          this.productoEscaneado = producto;
+
+          this.buscandoCodigo = false;
+
+          this.codigoEscaneado = '';
+
+          this.mensajeEscaneo =
+            'Producto encontrado correctamente.';
+
+          this.tipoMensajeEscaneo = 'success';
+
+          // Mostrar únicamente el producto encontrado
+          this.terminoBusqueda = producto.codigoBarras ?? codigo;
+
+          this.buscarProductos();
+
+          // Mantener disponible el lector
+          this.enfocarLector();
+
+        },
+
+        error: (err) => {
+
+          console.error(
+            'Error al buscar código de barras:',
+            err
+          );
+
+          this.buscandoCodigo = false;
+
+          this.codigoEscaneado = '';
+
+          this.productoEscaneado = null;
+
+          this.mensajeEscaneo =
+            err?.status === 404
+              ? 'No se encontró ningún producto con ese código de barras.'
+              : 'No fue posible consultar el producto. Verifica la conexión con el servidor.';
+
+          this.tipoMensajeEscaneo = 'error';
+
+          this.enfocarLector();
+
+        }
+
+      });
+
+  }
+
+  // ==========================================
+  // LIMPIAR RESULTADO DEL ESCÁNER
+  // ==========================================
+
+  limpiarEscaneo(): void {
+
+    this.codigoEscaneado = '';
+
+    this.productoEscaneado = null;
+
+    this.mensajeEscaneo = '';
+
+    this.tipoMensajeEscaneo = '';
+
+    this.terminoBusqueda = '';
+
+    this.buscarProductos();
+
+    this.enfocarLector();
+
+  }
+
+  // ==========================================
   // OBTENER CATEGORÍAS
+  // ==========================================
+
   obtenerCategorias(): void {
 
     this.categoriaService
@@ -281,10 +476,14 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // ABRIR MODAL NUEVO
+  // ==========================================
+
   abrirModal(): void {
 
     this.modoEdicion = false;
+
     this.productoEditandoId = null;
 
     this.productoForm.reset({
@@ -304,29 +503,45 @@ export class Productos implements OnInit {
     });
 
     this.mensajeError = '';
+
     this.mostrarModal = true;
 
   }
 
+  // ==========================================
   // EDITAR PRODUCTO
+  // ==========================================
+
   editarProducto(producto: Producto): void {
 
     this.modoEdicion = true;
+
     this.productoEditandoId = producto.id;
+
     this.mensajeError = '';
 
     this.productoForm.patchValue({
 
       codigo: producto.codigo,
+
       codigoBarras: producto.codigoBarras ?? '',
+
       nombre: producto.nombre,
+
       descripcion: producto.descripcion,
+
       marca: producto.marca,
+
       precioCompra: producto.precioCompra,
+
       precioVenta: producto.precioVenta,
+
       stock: producto.stock,
+
       stockMinimo: producto.stockMinimo,
+
       unidadMedida: producto.unidadMedida,
+
       categoriaId: producto.categoriaId
 
     });
@@ -335,7 +550,10 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // CERRAR MODAL
+  // ==========================================
+
   cerrarModal(): void {
 
     if (this.guardando) {
@@ -343,29 +561,53 @@ export class Productos implements OnInit {
     }
 
     this.mostrarModal = false;
+
     this.modoEdicion = false;
+
     this.productoEditandoId = null;
+
     this.mensajeError = '';
+
+    this.enfocarLector();
 
   }
 
+  // ==========================================
   // GUARDAR PRODUCTO
+  // ==========================================
+
   guardarProducto(): void {
 
     if (this.productoForm.invalid) {
 
       this.productoForm.markAllAsTouched();
+
       return;
 
     }
 
     this.guardando = true;
+
     this.mensajeError = '';
 
-    const producto: ProductoRequest =
-      this.productoForm.getRawValue();
+    const valores = this.productoForm.getRawValue();
 
+    const producto: ProductoRequest = {
+
+      ...valores,
+
+      codigo: valores.codigo.trim(),
+
+      codigoBarras: valores.codigoBarras?.trim() || null,
+
+      nombre: valores.nombre.trim()
+
+    };
+
+    // ==========================================
     // ACTUALIZAR PRODUCTO
+    // ==========================================
+
     if (
       this.modoEdicion &&
       this.productoEditandoId !== null
@@ -380,14 +622,22 @@ export class Productos implements OnInit {
 
           next: (data) => {
 
-            console.log('Producto actualizado:', data);
+            console.log(
+              'Producto actualizado:',
+              data
+            );
 
             this.guardando = false;
+
             this.mostrarModal = false;
+
             this.modoEdicion = false;
+
             this.productoEditandoId = null;
 
             this.obtenerProductos();
+
+            this.enfocarLector();
 
           },
 
@@ -412,19 +662,28 @@ export class Productos implements OnInit {
 
     }
 
+    // ==========================================
     // CREAR PRODUCTO
+    // ==========================================
+
     this.productoService
       .crear(producto)
       .subscribe({
 
         next: (data) => {
 
-          console.log('Producto creado:', data);
+          console.log(
+            'Producto creado:',
+            data
+          );
 
           this.guardando = false;
+
           this.mostrarModal = false;
 
           this.obtenerProductos();
+
+          this.enfocarLector();
 
         },
 
@@ -447,7 +706,10 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // VALIDAR CAMPO
+  // ==========================================
+
   campoInvalido(campo: string): boolean {
 
     const control = this.productoForm.get(campo);
@@ -460,14 +722,20 @@ export class Productos implements OnInit {
 
   }
 
+  // ==========================================
   // ELIMINAR PRODUCTO
+  // ==========================================
+
   eliminarProducto(producto: Producto): void {
 
     const confirmar = window.confirm(
 
       `¿Estás seguro de eliminar el producto "${producto.nombre}"?\n\n` +
+
       `Código: ${producto.codigo}\n` +
+
       `Código de barras: ${producto.codigoBarras || 'Sin asignar'}\n` +
+
       `Stock: ${producto.stock}`
 
     );
@@ -491,6 +759,16 @@ export class Productos implements OnInit {
             this.productosOriginales.filter(
               p => p.id !== producto.id
             );
+
+          if (this.productoEscaneado?.id === producto.id) {
+
+            this.productoEscaneado = null;
+
+            this.mensajeEscaneo = '';
+
+            this.tipoMensajeEscaneo = '';
+
+          }
 
           this.buscarProductos();
 
