@@ -109,6 +109,23 @@ export class ProductoService {
 
 
   // ==========================================
+  // OBTENER POR CÓDIGO DE BARRAS
+  // ==========================================
+
+  obtenerPorCodigoBarras(
+    codigoBarras: string
+  ): Observable<Producto> {
+
+    const codigo = encodeURIComponent(codigoBarras.trim());
+
+    return this.apiService.get<Producto>(
+      `/productos/codigo-barras/${codigo}`
+    );
+  }
+
+
+
+  // ==========================================
   // OBTENER POR CATEGORÍA
   // ==========================================
 
