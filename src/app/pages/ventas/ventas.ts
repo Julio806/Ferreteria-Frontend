@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { imprimirComprobante } from '../../../shared/utils/ticket-print.util'
 
 import { ApiService } from '../../core/services/api.service';
 
@@ -421,158 +422,44 @@ export class Ventas implements OnInit {
     this.ticketSeleccionado = null;
   }
 
-  imprimirTicketVenta(): void {
-    const venta = this.ticketSeleccionado;
 
-    if (!venta) {
-      return;
-    }
+imprimirTicketVenta(): void {
 
-    const dinero = (cantidad: number) =>
-      new Intl.NumberFormat('es-MX', {
-        style: 'currency',
-        currency: 'MXN'
-      }).format(Number(cantidad) || 0);
+  const venta = this.ticketSeleccionado;
 
-    const escapar = (valor: unknown) =>
-      String(valor ?? '').replace(/[&<>"']/g, caracter => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[caracter] ?? caracter);
-
-    const productos = (venta.items ?? []).map(item => `
-      <div class="producto">
-        <strong>${escapar(item.productoNombre)}</strong>
-        <div class="detalle">
-          <span>${item.cantidad} x ${dinero(item.precioUnitario)}</span>
-          <strong>${dinero(item.subtotal)}</strong>
-        </div>
-      </div>
-    `).join('');
-
-    const ventana = window.open('', '_blank', 'width=420,height=700');
-
-    if (!ventana) {
-      alert('Permite las ventanas emergentes para imprimir el ticket.');
-      return;
-    }
-
-    ventana.document.open();
-    ventana.document.write(`
-      <!DOCTYPE html>
-      <html lang="es">
-      <head>
-        <meta charset="UTF-8">
-        <title>Ticket ${escapar(venta.folio)}</title>
-        <style>
-          @page { size: 80mm auto; margin: 0; }
-          * { box-sizing: border-box; }
-          body {
-            width: 80mm;
-            margin: 0;
-            padding: 5mm;
-            color: #000;
-            background: #fff;
-            font: 11px Arial, sans-serif;
-          }
-          .ticket { width: 100%; }
-          .centro { text-align: center; }
-          h1 { font-size: 19px; margin: 0 0 4px; }
-          p { margin: 3px 0; }
-          hr { border: 0; border-top: 1px dashed #000; margin: 10px 0; }
-          .dato, .detalle, .total {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            margin: 5px 0;
-          }
-          .dato span { flex-shrink: 0; }
-          .dato strong { text-align: right; overflow-wrap: anywhere; }
-          .producto { margin: 8px 0; overflow-wrap: anywhere; }
-          .detalle { font-size: 10px; }
-          .total { font-size: 15px; font-weight: bold; }
-          .pie { margin-top: 16px; text-align: center; }
-          .logo-ticket {
-  display: block;
-  width: 100%;
-  max-width: 68mm;
-  max-height: 27mm;
-  object-fit: contain;
-  margin: 0 auto 5mm;
-}
-        </style>
-      </head>
-      <body>
-        <main class="ticket">
-<header class="centro">
-  <img
-    src="${window.location.origin}/logo-gum.png"
-    alt="Ferretería GUM"
-    class="logo-ticket"
-  />
-  <p>COMPROBANTE DE VENTA</p>
-</header>
-
-          <hr>
-
-          <div class="dato">
-            <span>Folio:</span>
-            <strong>${escapar(venta.folio)}</strong>
-          </div>
-          <div class="dato">
-            <span>Fecha:</span>
-            <strong>${escapar(this.formatearFecha(venta.fechaCreacion))}</strong>
-          </div>
-          <div class="dato">
-            <span>Vendedor:</span>
-            <strong>${escapar(venta.usuarioNombre || venta.username || 'N/A')}</strong>
-          </div>
-          <div class="dato">
-            <span>Estado:</span>
-            <strong>${escapar(this.obtenerEstado(venta.estado))}</strong>
-          </div>
-
-          <hr>
-          <strong>PRODUCTOS</strong>
-          ${productos || '<p>Sin productos registrados.</p>'}
-
-          <hr>
-          <div class="dato">
-            <span>Subtotal</span>
-            <strong>${dinero(venta.subtotal)}</strong>
-          </div>
-          <div class="dato">
-            <span>IVA</span>
-            <strong>${dinero(venta.impuesto)}</strong>
-          </div>
-          <div class="total">
-            <span>TOTAL</span>
-            <span>${dinero(venta.total)}</span>
-          </div>
-          <hr>
-          <div class="dato">
-            <span>Método de pago:</span>
-            <strong>${escapar(this.obtenerMetodoPago(venta.metodoPago))}</strong>
-          </div>
-
-          <footer class="pie">
-            <strong>¡Gracias por su compra!</strong>
-            <p>Ferre Centro</p>
-          </footer>
-        </main>
-        <script>
-          window.onload = () => {
-            window.focus();
-            window.print();
-          };
-        </script>
-      </body>
-      </html>
-    `);
-    ventana.document.close();
+  if (!venta) {
+    console.error('No hay una venta seleccionada.');
+    return;
   }
+
+  imprimirComprobante({
+    folio: venta.folio,
+
+    fecha:
+      `${this.formatearFecha(venta.fechaCreacion)} · ` +
+      `${this.formatearHora(venta.fechaCreacion)}`,
+
+    vendedor:
+      venta.usuarioNombre ||
+      venta.username ||
+      'N/A',
+
+    estado: this.obtenerEstado(venta.estado),
+
+    productos: (venta.items ?? []).map(item => ({
+      nombre: item.productoNombre,
+      cantidad: item.cantidad,
+      precioUnitario: Number(item.precioUnitario),
+      subtotal: Number(item.subtotal)
+    })),
+
+    subtotal: Number(venta.subtotal),
+    impuesto: Number(venta.impuesto),
+    total: Number(venta.total),
+
+    metodoPago: this.obtenerMetodoPago(venta.metodoPago)
+  });
+}
+
 
 }
