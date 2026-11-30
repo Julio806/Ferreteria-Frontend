@@ -1040,3 +1040,278 @@ form {
 
   color: #ffffff;
 }
+
+/* ==========================================
+   LECTOR DE CÓDIGOS DE BARRAS
+   ========================================== */
+
+.lector-barras {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.lector-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.lector-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 25px;
+}
+
+.lector-info strong,
+.lector-info small {
+    display: block;
+}
+
+.lector-info strong {
+    font-size: 15px;
+    color: #1f2937;
+}
+
+.lector-info small {
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.lector-input-container {
+    display: flex;
+    gap: 10px;
+}
+
+.lector-input-container input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.lector-input-container input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.btn-escanear {
+    border: none;
+    border-radius: 8px;
+    padding: 0 22px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-escanear:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mensaje-escaneo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.escaneo-exitoso {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.escaneo-error {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.cargando-escaneo {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.producto-escaneado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    border-radius: 10px;
+}
+
+.producto-escaneado-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 180px;
+}
+
+.producto-escaneado-icono {
+    font-size: 28px;
+}
+
+.producto-escaneado-info strong,
+.producto-escaneado-info small {
+    display: block;
+}
+
+.producto-escaneado-info strong {
+    color: #166534;
+    margin-bottom: 5px;
+}
+
+.producto-escaneado-info small {
+    color: #64748b;
+    margin-top: 3px;
+}
+
+.producto-escaneado-datos {
+    display: flex;
+    gap: 25px;
+}
+
+.producto-escaneado-datos span,
+.producto-escaneado-datos strong {
+    display: block;
+}
+
+.producto-escaneado-datos span {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.producto-escaneado-datos strong {
+    color: #166534;
+}
+
+.btn-limpiar-escaneo {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .lector-input-container {
+        flex-direction: column;
+    }
+
+    .btn-escanear {
+        padding: 12px;
+    }
+
+    .producto-escaneado {
+        align-items: flex-start;
+    }
+
+    .producto-escaneado-datos {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+/* =====================================
+   ESCÁNER DE CÓDIGOS DE BARRAS - TEMA OSCURO
+===================================== */
+
+.lector-barras {
+    background: #1e1e1e !important;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    padding: 20px;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.lector-info {
+    color: #ffffff;
+}
+
+.lector-info h3,
+.lector-info h4,
+.lector-barras h3 {
+    color: #ffffff;
+}
+
+.lector-info p,
+.lector-barras p {
+    color: #a0a0a0;
+}
+
+.lector-input-container {
+    background: transparent;
+}
+
+.lector-input-container input {
+    background: #111111;
+    color: #ffffff;
+    border: 1px solid #383838;
+    border-radius: 8px;
+}
+
+.lector-input-container input::placeholder {
+    color: #858585;
+}
+
+.lector-input-container input:focus {
+    border-color: #ff8500;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 133, 0, 0.15);
+}
+
+.btn-escanear {
+    background: #ff8500;
+    color: #ffffff;
+    border: none;
+}
+
+.btn-escanear:hover {
+    background: #e87500;
+}
+
+/* Mensajes del escáner */
+.mensaje-escaneo {
+    background: #252525;
+    color: #ffffff;
+    border: 1px solid #383838;
+}
+
+/* Información del producto escaneado */
+.producto-escaneado {
+    background: #252525;
+    color: #ffffff;
+    border: 1px solid #383838;
+}
+
+.producto-escaneado h4,
+.producto-escaneado strong {
+    color: #ffffff;
+}
+
+.producto-escaneado p,
+.producto-escaneado span {
+    color: #b0b0b0;
+}
