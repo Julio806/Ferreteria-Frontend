@@ -1,3 +1,4 @@
+
 <div class="productos">
 
     <!-- ==========================================
@@ -14,39 +15,200 @@
             </p>
         </div>
 
-        <button type="button" class="btn-primary" (click)="abrirModal()">
+        <button
+            type="button"
+            class="btn-primary"
+            (click)="abrirModal()"
+        >
             + Nuevo producto
         </button>
 
     </div>
 
 
-  
-<!-- BUSCADOR DE INVENTARIO -->
-<div class="buscador">
+    <!-- ==========================================
+         LECTOR DE CÓDIGOS DE BARRAS USB
+         ========================================== -->
 
-    <input
-        type="text"
-        [(ngModel)]="terminoBusqueda"
-        (ngModelChange)="buscarProductos()"
-        placeholder="🔎 Buscar por nombre, código, marca o categoría..."
-        autocomplete="off"
-    >
+    <div class="lector-barras">
 
-    @if (terminoBusqueda) {
+        <div class="lector-info">
 
-        <button
-            type="button"
-            class="btn-secondary"
-            (click)="limpiarBusqueda()"
+            <span class="lector-icono">▦</span>
+
+            <div>
+                <strong>Escáner de productos</strong>
+
+                <small>
+                    Conecta tu lector USB y escanea el código
+                    para localizar un producto.
+                </small>
+            </div>
+
+        </div>
+
+        <div class="lector-input-container">
+
+            <input
+                #lectorInventario
+                type="text"
+                [(ngModel)]="codigoEscaneado"
+                (keydown.enter)="buscarProductoEscaneado($event)"
+                placeholder="Escanea o escribe el código de barras..."
+                autocomplete="off"
+                [disabled]="buscandoCodigo"
+                aria-label="Escanear código de barras"
+            >
+
+            <button
+                type="button"
+                class="btn-escanear"
+                (click)="buscarProductoEscaneado()"
+                [disabled]="buscandoCodigo || !codigoEscaneado.trim()"
+            >
+                @if (buscandoCodigo) {
+                    Buscando...
+                } @else {
+                    Buscar
+                }
+            </button>
+
+        </div>
+
+        <!-- ESTADO DEL ESCÁNER -->
+
+        @if (buscandoCodigo) {
+
+            <div class="mensaje-escaneo cargando-escaneo">
+                <span>⏳</span>
+                Buscando producto...
+            </div>
+
+        }
+
+        @if (mensajeEscaneo) {
+
+            <div
+                class="mensaje-escaneo"
+                [class.escaneo-exitoso]="tipoMensajeEscaneo === 'success'"
+                [class.escaneo-error]="tipoMensajeEscaneo === 'error'"
+                role="status"
+                aria-live="polite"
+            >
+
+                @if (tipoMensajeEscaneo === 'success') {
+                    <span>✓</span>
+                } @else {
+                    <span>⚠</span>
+                }
+
+                {{ mensajeEscaneo }}
+
+            </div>
+
+        }
+
+        <!-- PRODUCTO ENCONTRADO -->
+
+        @if (productoEscaneado) {
+
+            <div class="producto-escaneado">
+
+                <div class="producto-escaneado-info">
+
+                    <span class="producto-escaneado-icono">
+                        📦
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            {{ productoEscaneado.nombre }}
+                        </strong>
+
+                        <small>
+                            Código: {{ productoEscaneado.codigo }}
+                        </small>
+
+                        <small>
+                            Código de barras:
+                            {{ productoEscaneado.codigoBarras || 'Sin asignar' }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="producto-escaneado-datos">
+
+                    <div>
+                        <span>Precio de venta</span>
+
+                        <strong>
+                            {{ productoEscaneado.precioVenta
+                            | currency:'MXN':'symbol':'1.2-2' }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Existencias</span>
+
+                        <strong
+                            [class.stock-bajo]="
+                                productoEscaneado.stock <=
+                                productoEscaneado.stockMinimo
+                            "
+                        >
+                            {{ productoEscaneado.stock }}
+                            {{ productoEscaneado.unidadMedida }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-limpiar-escaneo"
+                    title="Limpiar resultado"
+                    (click)="limpiarEscaneo()"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+        }
+
+    </div>
+
+
+    <!-- ==========================================
+         BUSCADOR DE INVENTARIO
+         ========================================== -->
+
+    <div class="buscador">
+
+        <input
+            type="text"
+            [(ngModel)]="terminoBusqueda"
+            (ngModelChange)="buscarProductos()"
+            placeholder="🔎 Buscar por nombre, código, marca o categoría..."
+            autocomplete="off"
         >
-            Limpiar
-        </button>
 
-    }
+        @if (terminoBusqueda) {
 
-</div>
+            <button
+                type="button"
+                class="btn-secondary"
+                (click)="limpiarBusqueda()"
+            >
+                Limpiar
+            </button>
 
+        }
+
+    </div>
 
 
     <!-- ==========================================
@@ -55,9 +217,9 @@
 
     @if (cargando) {
 
-    <div class="loading">
-        Cargando productos...
-    </div>
+        <div class="loading">
+            Cargando productos...
+        </div>
 
     }
 
@@ -68,244 +230,249 @@
 
     @if (error) {
 
-    <div class="error">
+        <div class="error">
 
-        <p>
-            No se pudieron cargar los productos.
-        </p>
+            <p>
+                No se pudieron cargar los productos.
+            </p>
 
-        <button type="button" (click)="obtenerProductos()">
-            Reintentar
-        </button>
+            <button
+                type="button"
+                (click)="obtenerProductos()"
+            >
+                Reintentar
+            </button>
 
-    </div>
+        </div>
 
     }
 
 
     <!-- ==========================================
-         TABLA
+         TABLA DE PRODUCTOS
          ========================================== -->
 
     @if (!cargando && !error) {
 
-    <div class="table-container">
+        <div class="table-container">
 
-        <table>
+            <table>
 
-            <thead>
+                <thead>
 
-                <tr>
+                    <tr>
 
-                    <th>Código</th>
+                        <th>Código</th>
 
-                    <th>Código de barras</th>
+                        <th>Código de barras</th>
 
-                    <th>Producto</th>
+                        <th>Producto</th>
 
-                    <th>Marca</th>
+                        <th>Marca</th>
 
-                    <th>Categoría</th>
+                        <th>Categoría</th>
 
-                    <th>Precio venta</th>
+                        <th>Precio venta</th>
 
-                    <th>Stock</th>
+                        <th>Stock</th>
 
-                    <th>Estado</th>
+                        <th>Estado</th>
 
-                    <th>Acciones</th>
+                        <th>Acciones</th>
 
-                </tr>
+                    </tr>
 
-            </thead>
-
-
-            <tbody>
-
-                @for (
-                producto of productos;
-                track producto.id
-                ) {
-
-                <tr>
-
-                    <!-- CÓDIGO -->
-
-                    <td>
-
-                        <span class="codigo">
-                            {{ producto.codigo }}
-                        </span>
-
-                    </td>
+                </thead>
 
 
-                    <!-- CÓDIGO DE BARRAS -->
+                <tbody>
 
-                    <td>
+                    @for (
+                        producto of productos;
+                        track producto.id
+                    ) {
 
-                        <span class="codigo codigo-barras">
-                            {{ producto.codigoBarras || 'Sin asignar' }}
-                        </span>
+                        <tr>
 
-                    </td>
+                            <!-- CÓDIGO -->
 
+                            <td>
 
-                    <!-- PRODUCTO -->
+                                <span class="codigo">
+                                    {{ producto.codigo }}
+                                </span>
 
-                    <td>
-
-                        <div class="producto-info">
-
-                            <strong>
-                                {{ producto.nombre }}
-                            </strong>
-
-                            @if (producto.descripcion) {
-
-                            <small>
-                                {{ producto.descripcion }}
-                            </small>
-
-                            }
-
-                        </div>
-
-                    </td>
+                            </td>
 
 
-                    <!-- MARCA -->
+                            <!-- CÓDIGO DE BARRAS -->
 
-                    <td>
-                        {{ producto.marca || '—' }}
-                    </td>
+                            <td>
 
+                                <span class="codigo codigo-barras">
+                                    {{ producto.codigoBarras || 'Sin asignar' }}
+                                </span>
 
-                    <!-- CATEGORÍA -->
-
-                    <td>
-                        {{ producto.categoriaNombre || '—' }}
-                    </td>
+                            </td>
 
 
-                    <!-- PRECIO -->
+                            <!-- PRODUCTO -->
 
-                    <td>
+                            <td>
 
-                        {{ producto.precioVenta
-                        | currency:'MXN':'symbol':'1.2-2'
-                        }}
+                                <div class="producto-info">
 
-                    </td>
+                                    <strong>
+                                        {{ producto.nombre }}
+                                    </strong>
+
+                                    @if (producto.descripcion) {
+
+                                        <small>
+                                            {{ producto.descripcion }}
+                                        </small>
+
+                                    }
+
+                                </div>
+
+                            </td>
 
 
-                    <!-- STOCK -->
+                            <!-- MARCA -->
 
-                    <td>
+                            <td>
+                                {{ producto.marca || '—' }}
+                            </td>
 
-                        <span [class.stock-bajo]="
+
+                            <!-- CATEGORÍA -->
+
+                            <td>
+                                {{ producto.categoriaNombre || '—' }}
+                            </td>
+
+
+                            <!-- PRECIO -->
+
+                            <td>
+
+                                {{ producto.precioVenta
+                                | currency:'MXN':'symbol':'1.2-2' }}
+
+                            </td>
+
+
+                            <!-- STOCK -->
+
+                            <td>
+
+                                <span
+                                    [class.stock-bajo]="
                                         producto.stock <= producto.stockMinimo
-                                    ">
+                                    "
+                                >
 
-                            {{ producto.stock }}
-                            {{ producto.unidadMedida }}
+                                    {{ producto.stock }}
+                                    {{ producto.unidadMedida }}
 
-                        </span>
+                                </span>
 
-                    </td>
-
-
-                    <!-- ESTADO -->
-
-                    <td>
-
-                        @if (producto.activo) {
-
-                        <span class="badge activo">
-                            Activo
-                        </span>
-
-                        } @else {
-
-                        <span class="badge inactivo">
-                            Inactivo
-                        </span>
-
-                        }
-
-                    </td>
+                            </td>
 
 
-                    <!-- ACCIONES -->
+                            <!-- ESTADO -->
 
-                    <td>
+                            <td>
 
-                        <div class="acciones">
+                                @if (producto.activo) {
 
-                            <!-- EDITAR -->
+                                    <span class="badge activo">
+                                        Activo
+                                    </span>
 
-                            <button type="button" title="Editar producto" (click)="editarProducto(producto)">
-                                ✏️
-                            </button>
+                                } @else {
 
+                                    <span class="badge inactivo">
+                                        Inactivo
+                                    </span>
 
-                            <!-- ELIMINAR -->
+                                }
 
-                            <button type="button" class="btn-eliminar" title="Eliminar producto"
-                                (click)="eliminarProducto(producto)">
-                                🗑️
-                            </button>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                }
+                            </td>
 
 
-                <!-- ==================================
-                         SIN PRODUCTOS
-                         ================================== -->
+                            <!-- ACCIONES -->
 
-                @if (productos.length === 0) {
+                            <td>
 
-                <tr>
+                                <div class="acciones">
 
-                    <td colspan="9" class="sin-productos">
+                                    <button
+                                        type="button"
+                                        title="Editar producto"
+                                        (click)="editarProducto(producto)"
+                                    >
+                                        ✏️
+                                    </button>
 
-                        <div>
+                                    <button
+                                        type="button"
+                                        class="btn-eliminar"
+                                        title="Eliminar producto"
+                                        (click)="eliminarProducto(producto)"
+                                    >
+                                        🗑️
+                                    </button>
 
-                            <div class="sin-productos-icon">
-                                📦
-                            </div>
+                                </div>
 
-                            <p>
-                                No se encontraron productos.
-                            </p>
+                            </td>
 
-                            @if (terminoBusqueda) {
+                        </tr>
 
-                            <small>
-                                Intenta con otro nombre.
-                            </small>
+                    }
 
-                            }
 
-                        </div>
+                    <!-- SIN PRODUCTOS -->
 
-                    </td>
+                    @if (productos.length === 0) {
 
-                </tr>
+                        <tr>
 
-                }
+                            <td colspan="9" class="sin-productos">
 
-            </tbody>
+                                <div>
 
-        </table>
+                                    <div class="sin-productos-icon">
+                                        📦
+                                    </div>
 
-    </div>
+                                    <p>
+                                        No se encontraron productos.
+                                    </p>
+
+                                    @if (terminoBusqueda) {
+
+                                        <small>
+                                            Intenta con otro nombre o código.
+                                        </small>
+
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     }
 
@@ -318,345 +485,425 @@
 
 @if (mostrarModal) {
 
-<div class="modal-overlay" (click)="cerrarModal()">
+    <div
+        class="modal-overlay"
+        (click)="cerrarModal()"
+    >
 
-    <div class="modal" (click)="$event.stopPropagation()">
+        <div
+            class="modal"
+            (click)="$event.stopPropagation()"
+        >
 
 
-        <!-- CABECERA -->
+            <!-- CABECERA -->
 
-        <div class="modal-header">
+            <div class="modal-header">
 
-            <div>
+                <div>
 
-                <h2>
+                    <h2>
 
-                    @if (modoEdicion) {
+                        @if (modoEdicion) {
 
-                    Editar producto
+                            Editar producto
 
-                    } @else {
+                        } @else {
 
-                    Nuevo producto
-
-                    }
-
-                </h2>
-
-                <p>
-
-                    @if (modoEdicion) {
-
-                    Modifica la información del producto
-
-                    } @else {
-
-                    Agrega un nuevo producto al inventario
-
-                    }
-
-                </p>
-
-            </div>
-
-
-            <button type="button" class="modal-close" (click)="cerrarModal()" [disabled]="guardando">
-                ✕
-            </button>
-
-        </div>
-
-
-        <!-- FORMULARIO -->
-
-        <form [formGroup]="productoForm" (ngSubmit)="guardarProducto()">
-
-            <div class="form-grid">
-
-
-                <!-- CÓDIGO -->
-
-                <div class="form-group">
-
-                    <label>
-                        Código *
-                    </label>
-
-                    <input type="text" formControlName="codigo" placeholder="Ej. MAR-001">
-
-                    @if (campoInvalido('codigo')) {
-
-                    <span class="field-error">
-                        El código es obligatorio.
-                    </span>
-
-                    }
-
-                </div>
-
-
-                <!-- CÓDIGO DE BARRAS -->
-
-                <div class="form-group">
-
-                    <label>
-                        Código de barras
-                    </label>
-
-                    <input
-                        type="text"
-                        formControlName="codigoBarras"
-                        placeholder="Ej. 7501234567890"
-                        maxlength="100"
-                    >
-
-                    @if (campoInvalido('codigoBarras')) {
-
-                    <span class="field-error">
-                        El código de barras no es válido.
-                    </span>
-
-                    }
-
-                </div>
-
-
-                <!-- NOMBRE -->
-
-                <div class="form-group">
-
-                    <label>
-                        Nombre *
-                    </label>
-
-                    <input type="text" formControlName="nombre" placeholder="Ej. Martillo">
-
-                    @if (campoInvalido('nombre')) {
-
-                    <span class="field-error">
-                        El nombre es obligatorio.
-                    </span>
-
-                    }
-
-                </div>
-
-
-                <!-- DESCRIPCIÓN -->
-
-                <div class="form-group full">
-
-                    <label>
-                        Descripción
-                    </label>
-
-                    <textarea formControlName="descripcion" rows="3" placeholder="Descripción del producto"></textarea>
-
-                </div>
-
-
-                <!-- MARCA -->
-
-                <div class="form-group">
-
-                    <label>
-                        Marca
-                    </label>
-
-                    <input type="text" formControlName="marca" placeholder="Ej. Truper">
-
-                </div>
-
-
-                <!-- CATEGORÍA -->
-
-                <div class="form-group">
-
-                    <label>
-                        Categoría *
-                    </label>
-
-                    <select formControlName="categoriaId">
-
-                        <option [ngValue]="null">
-                            Selecciona una categoría
-                        </option>
-
-                        @for (
-                        categoria of categorias;
-                        track categoria.id
-                        ) {
-
-                        <option [ngValue]="categoria.id">
-                            {{ categoria.nombre }}
-                        </option>
+                            Nuevo producto
 
                         }
 
-                    </select>
+                    </h2>
 
-                    @if (campoInvalido('categoriaId')) {
+                    <p>
 
-                    <span class="field-error">
-                        Selecciona una categoría.
-                    </span>
+                        @if (modoEdicion) {
 
-                    }
+                            Modifica la información del producto
 
-                </div>
+                        } @else {
 
+                            Agrega un nuevo producto al inventario
 
-                <!-- PRECIO COMPRA -->
+                        }
 
-                <div class="form-group">
-
-                    <label>
-                        Precio de compra *
-                    </label>
-
-                    <input type="number" formControlName="precioCompra" min="0" step="0.01" placeholder="0.00">
-
-                    @if (campoInvalido('precioCompra')) {
-
-                    <span class="field-error">
-                        Ingresa un precio válido.
-                    </span>
-
-                    }
+                    </p>
 
                 </div>
 
 
-                <!-- PRECIO VENTA -->
-
-                <div class="form-group">
-
-                    <label>
-                        Precio de venta *
-                    </label>
-
-                    <input type="number" formControlName="precioVenta" min="0" step="0.01" placeholder="0.00">
-
-                    @if (campoInvalido('precioVenta')) {
-
-                    <span class="field-error">
-                        Ingresa un precio válido.
-                    </span>
-
-                    }
-
-                </div>
-
-
-                <!-- STOCK -->
-
-                <div class="form-group">
-
-                    <label>
-                        Stock *
-                    </label>
-
-                    <input type="number" formControlName="stock" min="0" placeholder="0">
-
-                </div>
-
-
-                <!-- STOCK MÍNIMO -->
-
-                <div class="form-group">
-
-                    <label>
-                        Stock mínimo *
-                    </label>
-
-                    <input type="number" formControlName="stockMinimo" min="0" placeholder="0">
-
-                </div>
-
-
-                <!-- UNIDAD DE MEDIDA -->
-
-                <div class="form-group">
-
-                    <label>
-                        Unidad de medida *
-                    </label>
-
-                    <select formControlName="unidadMedida">
-
-                        <option value="PIEZA">
-                            PIEZA
-                        </option>
-
-                        <option value="CAJA">
-                            CAJA
-                        </option>
-
-                        <option value="METRO">
-                            METRO
-                        </option>
-
-                        <option value="KILOGRAMO">
-                            KILOGRAMO
-                        </option>
-
-                        <option value="LITRO">
-                            LITRO
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-
-            <!-- ERROR DEL BACKEND -->
-
-            @if (mensajeError) {
-
-            <div class="form-error">
-
-                ⚠️ {{ mensajeError }}
-
-            </div>
-
-            }
-
-
-            <!-- BOTONES -->
-
-            <div class="modal-footer">
-
-                <button type="button" class="btn-secondary" (click)="cerrarModal()" [disabled]="guardando">
-                    Cancelar
-                </button>
-
-
-                <button type="submit" class="btn-primary" [disabled]="guardando">
-
-                    @if (guardando) {
-
-                    Guardando...
-
-                    } @else if (modoEdicion) {
-
-                    Guardar cambios
-
-                    } @else {
-
-                    Guardar producto
-
-                    }
-
+                <button
+                    type="button"
+                    class="modal-close"
+                    (click)="cerrarModal()"
+                    [disabled]="guardando"
+                >
+                    ✕
                 </button>
 
             </div>
 
-        </form>
+
+            <!-- FORMULARIO -->
+
+            <form
+                [formGroup]="productoForm"
+                (ngSubmit)="guardarProducto()"
+            >
+
+                <div class="form-grid">
+
+
+                    <!-- CÓDIGO INTERNO -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Código *
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="codigo"
+                            placeholder="Ej. MAR-001"
+                        >
+
+                        @if (campoInvalido('codigo')) {
+
+                            <span class="field-error">
+                                El código es obligatorio.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- CÓDIGO DE BARRAS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Código de barras
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="codigoBarras"
+                            placeholder="Escanea o escribe el código..."
+                            maxlength="100"
+                            autocomplete="off"
+                        >
+
+                        @if (campoInvalido('codigoBarras')) {
+
+                            <span class="field-error">
+                                El código de barras no es válido.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- NOMBRE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Nombre *
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="nombre"
+                            placeholder="Ej. Martillo"
+                        >
+
+                        @if (campoInvalido('nombre')) {
+
+                            <span class="field-error">
+                                El nombre es obligatorio.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- DESCRIPCIÓN -->
+
+                    <div class="form-group full">
+
+                        <label>
+                            Descripción
+                        </label>
+
+                        <textarea
+                            formControlName="descripcion"
+                            rows="3"
+                            placeholder="Descripción del producto"
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- MARCA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Marca
+                        </label>
+
+                        <input
+                            type="text"
+                            formControlName="marca"
+                            placeholder="Ej. Truper"
+                        >
+
+                    </div>
+
+
+                    <!-- CATEGORÍA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Categoría *
+                        </label>
+
+                        <select formControlName="categoriaId">
+
+                            <option [ngValue]="null">
+                                Selecciona una categoría
+                            </option>
+
+                            @for (
+                                categoria of categorias;
+                                track categoria.id
+                            ) {
+
+                                <option [ngValue]="categoria.id">
+                                    {{ categoria.nombre }}
+                                </option>
+
+                            }
+
+                        </select>
+
+                        @if (campoInvalido('categoriaId')) {
+
+                            <span class="field-error">
+                                Selecciona una categoría.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- PRECIO COMPRA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Precio de compra *
+                        </label>
+
+                        <input
+                            type="number"
+                            formControlName="precioCompra"
+                            min="0"
+                            step="0.01"
+                            placeholder="0.00"
+                        >
+
+                        @if (campoInvalido('precioCompra')) {
+
+                            <span class="field-error">
+                                Ingresa un precio válido.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- PRECIO VENTA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Precio de venta *
+                        </label>
+
+                        <input
+                            type="number"
+                            formControlName="precioVenta"
+                            min="0"
+                            step="0.01"
+                            placeholder="0.00"
+                        >
+
+                        @if (campoInvalido('precioVenta')) {
+
+                            <span class="field-error">
+                                Ingresa un precio válido.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- STOCK -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Stock *
+                        </label>
+
+                        <input
+                            type="number"
+                            formControlName="stock"
+                            min="0"
+                            step="1"
+                            placeholder="0"
+                        >
+
+                        @if (campoInvalido('stock')) {
+
+                            <span class="field-error">
+                                Ingresa una existencia válida.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- STOCK MÍNIMO -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Stock mínimo *
+                        </label>
+
+                        <input
+                            type="number"
+                            formControlName="stockMinimo"
+                            min="0"
+                            step="1"
+                            placeholder="0"
+                        >
+
+                        @if (campoInvalido('stockMinimo')) {
+
+                            <span class="field-error">
+                                Ingresa un stock mínimo válido.
+                            </span>
+
+                        }
+
+                    </div>
+
+
+                    <!-- UNIDAD DE MEDIDA -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Unidad de medida *
+                        </label>
+
+                        <select formControlName="unidadMedida">
+
+                            <option value="PIEZA">
+                                PIEZA
+                            </option>
+
+                            <option value="CAJA">
+                                CAJA
+                            </option>
+
+                            <option value="METRO">
+                                METRO
+                            </option>
+
+                            <option value="KILOGRAMO">
+                                KILOGRAMO
+                            </option>
+
+                            <option value="LITRO">
+                                LITRO
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ERROR DEL BACKEND -->
+
+                @if (mensajeError) {
+
+                    <div class="form-error">
+
+                        ⚠️ {{ mensajeError }}
+
+                    </div>
+
+                }
+
+
+                <!-- BOTONES -->
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        (click)="cerrarModal()"
+                        [disabled]="guardando"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        [disabled]="guardando"
+                    >
+
+                        @if (guardando) {
+
+                            Guardando...
+
+                        } @else if (modoEdicion) {
+
+                            Guardar cambios
+
+                        } @else {
+
+                            Guardar producto
+
+                        }
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
 
     </div>
-
-</div>
 
 }
