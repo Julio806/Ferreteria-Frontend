@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import jsPDF from 'jspdf';
+import { imprimirComprobante } from '../../../shared/utils/ticket-print.util'
 
 import {
   ProductoService,
@@ -899,288 +900,42 @@ export class NuevaVenta implements OnInit {
   // ==========================================
 
 
+
 imprimirTicket(): void {
-  const ticket = document.querySelector(
-    '.ticket-vista'
-  ) as HTMLElement | null;
 
-  if (!ticket) {
-    console.error('No se encontró el ticket para imprimir.');
+  const venta = this.ventaRealizada;
+
+  if (!venta) {
+    console.error('No existe una venta para imprimir.');
     return;
   }
 
-  const ventana = window.open(
-    '',
-    '_blank',
-    'width=420,height=700'
-  );
+  imprimirComprobante({
+    folio: venta.folio,
+    fecha: this.formatearFecha(venta.fechaCreacion),
 
-  if (!ventana) {
-    alert(
-      'Permite las ventanas emergentes para imprimir el ticket.'
-    );
-    return;
-  }
+    vendedor:
+      venta.usuarioNombre ||
+      venta.username ||
+      'N/A',
 
-  ventana.document.open();
+    estado: 'Completada',
 
-  ventana.document.write(`
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Ticket de venta</title>
+    productos: this.carrito.map(item => ({
+      nombre: item.producto.nombre,
+      cantidad: item.cantidad,
+      precioUnitario: Number(item.producto.precioVenta),
+      subtotal: Number(item.subtotal)
+    })),
 
-      <style>
-        @page {
-          size: 80mm auto;
-          margin: 0;
-        }
+    subtotal: Number(venta.subtotal ?? this.subtotal),
+    impuesto: Number(venta.impuesto ?? this.impuesto),
+    total: Number(venta.total ?? this.total),
 
-        * {
-          box-sizing: border-box;
-        }
-
-        html,
-        body {
-          width: 80mm;
-          min-width: 80mm;
-          margin: 0;
-          padding: 0;
-          background: #ffffff;
-        }
-
-        body {
-          color: #000000;
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 11px;
-          line-height: 1.4;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-
-        /* PAPEL DEL TICKET */
-        .ticket-vista {
-          display: block;
-          width: 72mm;
-          max-width: 72mm;
-          margin: 0 auto;
-          padding: 4mm 2mm;
-          background: #ffffff;
-          color: #000000;
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 11px;
-          line-height: 1.4;
-          overflow: visible;
-        }
-
-        /* LOGOTIPO */
-        .ticket-encabezado {
-          margin-bottom: 4mm;
-          text-align: center;
-        }
-
-        .ticket-logo {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          margin-bottom: 2mm;
-        }
-
-        .ticket-logo-img {
-          display: block;
-          width: 42mm;
-          max-width: 100%;
-          height: auto;
-          margin: 0 auto;
-          object-fit: contain;
-        }
-
-        .ticket-subtitulo {
-          margin: 2mm 0 0;
-          color: #000000;
-          font-size: 10px;
-          letter-spacing: 1px;
-          text-align: center;
-        }
-
-        /* SEPARADORES */
-        .ticket-separador {
-          height: 0;
-          margin: 3mm 0;
-          border-top: 1px solid #999999;
-        }
-
-        /* INFORMACIÓN */
-        .ticket-informacion p {
-          display: flex;
-          justify-content: flex-start;
-          align-items: flex-start;
-          gap: 3px;
-          margin: 2mm 0;
-          color: #000000;
-          font-size: 10px;
-          overflow-wrap: anywhere;
-        }
-
-        .ticket-informacion strong {
-          flex-shrink: 0;
-          color: #000000;
-        }
-
-        /* PRODUCTOS */
-        .ticket-columnas {
-          display: flex;
-          justify-content: space-between;
-          gap: 5px;
-          margin-bottom: 3mm;
-          color: #000000;
-          font-size: 10px;
-        }
-
-        .ticket-item {
-          margin: 3mm 0;
-          page-break-inside: avoid;
-          break-inside: avoid;
-        }
-
-        .ticket-producto-nombre {
-          display: block;
-          margin-bottom: 1mm;
-          color: #000000;
-          font-size: 11px;
-          overflow-wrap: anywhere;
-        }
-
-        .ticket-item-detalle {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          gap: 5px;
-          color: #000000;
-          font-size: 10px;
-        }
-
-        .ticket-item-detalle span {
-          overflow-wrap: anywhere;
-        }
-
-        .ticket-item-detalle strong {
-          color: #000000;
-          white-space: nowrap;
-        }
-
-        /* TOTALES */
-        .ticket-totales > div {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 5px;
-          margin: 2mm 0;
-          color: #000000;
-          font-size: 10px;
-        }
-
-        .ticket-totales strong {
-          color: #000000;
-          white-space: nowrap;
-        }
-
-        .ticket-totales .ticket-total-final {
-          margin-top: 3mm;
-          color: #000000;
-          font-size: 16px;
-          font-weight: 900;
-        }
-
-        .ticket-total-final strong {
-          font-size: 17px;
-        }
-
-        /* MÉTODO DE PAGO */
-        .ticket-metodo-pago {
-          margin-top: 4mm;
-          color: #000000;
-          font-size: 10px;
-          text-align: center;
-          overflow-wrap: anywhere;
-        }
-
-        .ticket-metodo-pago strong {
-          color: #000000;
-        }
-
-        /* AGRADECIMIENTO */
-        .ticket-pie {
-          margin-top: 5mm;
-          color: #000000;
-          text-align: center;
-        }
-
-        .ticket-pie strong {
-          color: #000000;
-          font-size: 11px;
-        }
-
-        .ticket-pie p {
-          margin: 2mm 0 0;
-          color: #000000;
-          font-size: 10px;
-        }
-
-        @media print {
-          html,
-          body {
-            width: 80mm;
-            margin: 0;
-            padding: 0;
-          }
-
-          .ticket-vista {
-            width: 72mm;
-            max-width: 72mm;
-            margin: 0 auto;
-            padding: 4mm 2mm;
-          }
-        }
-      </style>
-    </head>
-
-    <body>
-      ${ticket.outerHTML}
-
-      <script>
-        window.onload = async () => {
-          const imagenes = Array.from(document.images);
-
-          await Promise.all(
-            imagenes.map(img => {
-              if (img.complete) {
-                return Promise.resolve();
-              }
-
-              return new Promise(resolve => {
-                img.onload = resolve;
-                img.onerror = resolve;
-              });
-            })
-          );
-
-          window.focus();
-          window.print();
-        };
-
-        window.onafterprint = () => {
-          window.close();
-        };
-      </script>
-    </body>
-    </html>
-  `);
-
-  ventana.document.close();
+    metodoPago: venta.metodoPago || this.metodoPago
+  });
 }
+
 
 
 
