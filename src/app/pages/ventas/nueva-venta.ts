@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -102,7 +102,7 @@ interface VentaResponse {
 })
 
 
-export class NuevaVenta implements OnInit {
+export class NuevaVenta implements OnInit, AfterViewInit {
 
 
   // ==========================================
@@ -118,6 +118,18 @@ export class NuevaVenta implements OnInit {
   cargando: boolean = false;
 
   error: string = '';
+
+  // ==========================================
+  // LECTOR DE CÓDIGOS DE BARRAS
+  // ==========================================
+
+  @ViewChild('lectorCodigo') lectorCodigo!: ElementRef<HTMLInputElement>;
+
+  codigoEscaneado: string = '';
+
+  mensajeEscaneo: string = 'Escanea un producto para agregarlo al carrito.';
+
+  tipoMensajeEscaneo: 'success' | 'info' = 'info';
 
 
   // ==========================================
@@ -181,6 +193,20 @@ export class NuevaVenta implements OnInit {
 
   }
 
+  ngAfterViewInit(): void {
+    this.enfocarLector();
+  }
+
+  private enfocarLector(): void {
+    if (this.mostrarTicket) {
+      return;
+    }
+
+    setTimeout(() => {
+      this.lectorCodigo?.nativeElement?.focus();
+    }, 0);
+  }
+
 
   // ==========================================
   // NOTIFICACIONES DE ERROR
@@ -234,6 +260,8 @@ export class NuevaVenta implements OnInit {
           this.productosFiltrados = productos;
 
           this.cargando = false;
+
+          this.enfocarLector();
 
         },
 
@@ -306,6 +334,10 @@ export class NuevaVenta implements OnInit {
           producto.marca
             ?.toLowerCase() || '';
 
+        const codigoBarras =
+          producto.codigoBarras
+            ?.toLowerCase() || '';
+
 
         return (
 
@@ -313,12 +345,73 @@ export class NuevaVenta implements OnInit {
 
           codigo.includes(texto) ||
 
+          codigoBarras.includes(texto) ||
+
           marca.includes(texto)
 
         );
 
       });
 
+  }
+
+
+  // ==========================================
+  // PROCESAR CÓDIGO ESCANEADO
+  // ==========================================
+
+  procesarCodigoBarras(event?: Event): void {
+    event?.preventDefault();
+
+    const codigo = String(this.codigoEscaneado || '').trim();
+
+    if (!codigo) {
+      this.enfocarLector();
+      return;
+    }
+
+    // Los lectores USB funcionan como teclado y normalmente envían Enter.
+    // Se compara como texto para conservar los ceros iniciales del código.
+    const codigoNormalizado = codigo.toLocaleLowerCase();
+
+    const producto = this.productos.find(producto => {
+      const codigoBarras = String(producto.codigoBarras ?? '').trim().toLocaleLowerCase();
+      const codigoInterno = String(producto.codigo ?? '').trim().toLocaleLowerCase();
+
+      return codigoBarras === codigoNormalizado ||
+             codigoInterno === codigoNormalizado;
+    });
+
+    this.codigoEscaneado = '';
+
+    if (!producto) {
+      this.tipoMensajeEscaneo = 'info';
+      this.mensajeEscaneo = `No se encontró ningún producto con el código ${codigo}.`;
+      this.mostrarError(`No se encontró ningún producto con el código ${codigo}.`);
+      this.enfocarLector();
+      return;
+    }
+
+    if (producto.stock <= 0) {
+      this.mensajeEscaneo = `${producto.nombre}: sin existencias.`;
+      this.tipoMensajeEscaneo = 'info';
+      this.mostrarError(`El producto "${producto.nombre}" no tiene stock disponible.`);
+      this.enfocarLector();
+      return;
+    }
+
+    this.agregarAlCarrito(producto);
+
+    const itemAgregado = this.carrito.find(
+      item => item.producto.id === producto.id
+    );
+
+    if (itemAgregado) {
+      this.tipoMensajeEscaneo = 'success';
+      this.mensajeEscaneo = `${producto.nombre} agregado al carrito. Cantidad: ${itemAgregado.cantidad}.`;
+    }
+
+    this.enfocarLector();
   }
 
 
@@ -1516,6 +1609,11 @@ imprimirTicket(): void {
     this.mostrarTicket = false;
 
     this.metodoPago = 'EFECTIVO';
+
+    this.codigoEscaneado = '';
+    this.mensajeEscaneo = 'Escanea un producto para agregarlo al carrito.';
+    this.tipoMensajeEscaneo = 'info';
+    this.enfocarLector();
 
   }
 
