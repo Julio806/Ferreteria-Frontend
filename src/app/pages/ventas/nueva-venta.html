@@ -63,6 +63,37 @@
       </div>
 
 
+      <!-- ESCÁNER DE CÓDIGO DE BARRAS -->
+      <div class="venta-escaner">
+        <div class="venta-escaner-encabezado">
+          <div class="venta-escaner-icono">▦</div>
+          <div>
+            <strong>Escáner de productos</strong>
+            <p>Escanea el código de barras y el producto se agregará automáticamente al carrito.</p>
+          </div>
+        </div>
+
+        <form class="venta-escaner-form" (submit)="procesarCodigoBarras($event)">
+          <input
+            #lectorCodigo
+            type="text"
+            name="codigoEscaneado"
+            [(ngModel)]="codigoEscaneado"
+            (keydown.enter)="procesarCodigoBarras($event)"
+            placeholder="Escanea o escribe el código de barras..."
+            autocomplete="off"
+            inputmode="none"
+            aria-label="Código de barras del producto"
+          />
+          <button type="submit">Agregar</button>
+        </form>
+
+        <p class="venta-escaner-mensaje" [class.exito]="tipoMensajeEscaneo === 'success'">
+          {{ mensajeEscaneo }}
+        </p>
+      </div>
+
+
       <!-- BUSCADOR -->
 
       <div class="buscador-productos">
