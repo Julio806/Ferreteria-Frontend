@@ -1,3 +1,4 @@
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,13 +26,11 @@ export class Roles implements OnInit {
   error = false;
 
   mostrarModal = false;
-
   editando = false;
 
   rolSeleccionadoId: number | null = null;
 
   nombreRol = '';
-
   errorFormulario = '';
 
   guardando = false;
@@ -46,6 +45,16 @@ export class Roles implements OnInit {
 
   ngOnInit(): void {
     this.obtenerRoles();
+  }
+
+  // ==========================================
+  // IDENTIFICAR ROL PROTEGIDO
+  // ==========================================
+
+  esRolProtegido(rol: Rol): boolean {
+
+    return rol.nombre?.trim().toUpperCase() === 'ADMIN';
+
   }
 
   // ==========================================
@@ -101,6 +110,10 @@ export class Roles implements OnInit {
 
   editarRol(rol: Rol): void {
 
+    if (this.esRolProtegido(rol)) {
+      return;
+    }
+
     this.editando = true;
 
     this.rolSeleccionadoId = rol.id;
@@ -151,6 +164,53 @@ export class Roles implements OnInit {
         'El nombre del rol debe tener al menos 2 caracteres.';
 
       return;
+    }
+
+    // Impedir crear otro ADMIN
+    if (
+      nombre.toUpperCase() === 'ADMIN' &&
+      !this.editando
+    ) {
+
+      this.errorFormulario =
+        'El rol ADMIN está protegido y ya existe en el sistema.';
+
+      return;
+    }
+
+    // Impedir convertir otro rol en ADMIN
+    if (
+      nombre.toUpperCase() === 'ADMIN' &&
+      this.editando
+    ) {
+
+      const rolActual = this.roles.find(
+        r => r.id === this.rolSeleccionadoId
+      );
+
+      if (!rolActual || !this.esRolProtegido(rolActual)) {
+
+        this.errorFormulario =
+          'No se puede asignar el nombre ADMIN a otro rol.';
+
+        return;
+      }
+    }
+
+    // Impedir modificar el rol ADMIN
+    if (this.editando) {
+
+      const rolActual = this.roles.find(
+        r => r.id === this.rolSeleccionadoId
+      );
+
+      if (rolActual && this.esRolProtegido(rolActual)) {
+
+        this.errorFormulario =
+          'El rol ADMIN está protegido.';
+
+        return;
+      }
     }
 
     this.guardando = true;
@@ -248,6 +308,10 @@ export class Roles implements OnInit {
   // ==========================================
 
   eliminarRol(rol: Rol): void {
+
+    if (this.esRolProtegido(rol)) {
+      return;
+    }
 
     const confirmar = confirm(
       `¿Deseas eliminar el rol "${rol.nombre}"?`
