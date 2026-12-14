@@ -450,7 +450,7 @@ constructor(
             producto => producto.stockActual
           ),
 
-          backgroundColor: '#ff8500',
+          backgroundColor: '#568EEA',
 
           borderRadius: 6,
 
@@ -536,7 +536,7 @@ constructor(
 
         labels: [
           'Estables',
-          'Por reponer',
+          'Por agotarse',
           'Agotados'
         ],
 
@@ -548,9 +548,9 @@ constructor(
           ],
 
           backgroundColor: [
-            '#ff8500',
-            '#facc15',
-            '#ef4444'
+            '#00E676', // Estables
+            '#FF9417', // Por agotarse
+            '#FF2D2D'  // Agotados
           ],
 
           borderWidth: 0,
@@ -620,7 +620,7 @@ constructor(
               producto.unidadesVendidasUltimos30Dias
           ),
 
-          backgroundColor: '#fb923c',
+          backgroundColor: '#FF9417',
 
           borderRadius: 6,
 
@@ -699,14 +699,14 @@ constructor(
     const colores = productos.map(producto => {
 
       if (producto.diasRestantes <= 7) {
-        return '#ef4444';
+        return '#FF8585'; // Crítico: 7 días o menos
       }
 
       if (producto.diasRestantes <= 30) {
-        return '#facc15';
+        return '#FF9417'; // Advertencia: de 8 a 30 días
       }
 
-      return '#ff8500';
+      return '#40D6A0'; // Estable: más de 30 días
     });
 
     const configuracion: ChartConfiguration<'bar'> = {
