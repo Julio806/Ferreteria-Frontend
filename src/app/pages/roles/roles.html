@@ -1,25 +1,13 @@
+
 <section class="roles">
 
-  <!-- ==========================================
-       HEADER
-       ========================================== -->
-
+  <!-- HEADER -->
   <div class="roles-header">
 
     <div>
-
-      <span class="section-label">
-        CONFIGURACIÓN
-      </span>
-
-      <h1>
-        Roles
-      </h1>
-
-      <p>
-        Administra los roles del sistema.
-      </p>
-
+      <span class="section-label">CONFIGURACIÓN</span>
+      <h1>Roles</h1>
+      <p>Administra los roles del sistema.</p>
     </div>
 
     <button
@@ -27,81 +15,40 @@
       class="btn-primary"
       (click)="nuevoRol()"
     >
-
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
       </svg>
-
       Nuevo rol
-
     </button>
 
   </div>
 
-
-  <!-- ==========================================
-       CARGANDO
-       ========================================== -->
-
+  <!-- CARGANDO -->
   @if (cargando) {
-
     <div class="state-card">
-
       <div class="loading-spinner"></div>
-
-      <h3>
-        Cargando roles
-      </h3>
-
-      <p>
-        Estamos obteniendo la información...
-      </p>
-
+      <h3>Cargando roles</h3>
+      <p>Estamos obteniendo la información...</p>
     </div>
-
   }
 
-
-  <!-- ==========================================
-       ERROR
-       ========================================== -->
-
+  <!-- ERROR -->
   @if (error) {
-
     <div class="state-card error-card">
 
       <div class="state-icon">
-
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
           <path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z"></path>
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
-
       </div>
 
-      <h3>
-        No se pudieron cargar los roles
-      </h3>
-
-      <p>
-        Ocurrió un problema al obtener la información.
-      </p>
+      <h3>No se pudieron cargar los roles</h3>
+      <p>Ocurrió un problema al obtener la información.</p>
 
       <button
         type="button"
@@ -112,139 +59,69 @@
       </button>
 
     </div>
-
   }
 
-
-  <!-- ==========================================
-       CONTENIDO
-       ========================================== -->
-
+  <!-- CONTENIDO -->
   @if (!cargando && !error) {
 
     <div class="roles-card">
 
-      <!-- ========================================
-           CABECERA
-           ======================================== -->
-
+      <!-- CABECERA DE TARJETA -->
       <div class="card-header">
 
         <div class="card-title">
 
           <div class="card-icon">
-
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect
-                x="3"
-                y="11"
-                width="18"
-                height="10"
-                rx="2"
-              ></rect>
-
-              <path
-                d="M7 11V7a5 5 0 0 1 10 0v4"
-              ></path>
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-
           </div>
 
           <div>
-
-            <h2>
-              Roles registrados
-            </h2>
-
-            <span>
-              {{ roles.length }} roles disponibles
-            </span>
-
+            <h2>Roles registrados</h2>
+            <span>{{ roles.length }} roles disponibles</span>
           </div>
 
         </div>
 
       </div>
 
-
-      <!-- ========================================
-           SIN ROLES
-           ======================================== -->
-
+      <!-- SIN ROLES -->
       @if (roles.length === 0) {
 
         <div class="empty-state">
 
           <div class="empty-icon">
-
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect
-                x="3"
-                y="11"
-                width="18"
-                height="10"
-                rx="2"
-              ></rect>
-
-              <path
-                d="M7 11V7a5 5 0 0 1 10 0v4"
-              ></path>
-
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-
           </div>
 
-          <h3>
-            No hay roles registrados
-          </h3>
-
-          <p>
-            Crea el primer rol para comenzar.
-          </p>
+          <h3>No hay roles registrados</h3>
+          <p>Crea el primer rol para comenzar.</p>
 
           <button
             type="button"
             class="btn-primary empty-button"
             (click)="nuevoRol()"
           >
-
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-
             Nuevo rol
-
           </button>
 
         </div>
 
       }
 
-
-      <!-- ========================================
-           TABLA
-           ======================================== -->
-
+      <!-- TABLA DE ROLES -->
       @if (roles.length > 0) {
 
         <div class="table-container">
@@ -252,27 +129,12 @@
           <table>
 
             <thead>
-
               <tr>
-
-                <th>
-                  ID
-                </th>
-
-                <th>
-                  Rol
-                </th>
-
-                <th>
-                  Descripción
-                </th>
-
-                <th>
-                  Acciones
-                </th>
-
+                <th>ID</th>
+                <th>ROL</th>
+                <th>DESCRIPCIÓN</th>
+                <th>ACCIONES</th>
               </tr>
-
             </thead>
 
             <tbody>
@@ -281,134 +143,129 @@
 
                 <tr>
 
+                  <!-- ID -->
                   <td>
-
                     <span class="codigo">
                       #{{ rol.id }}
                     </span>
-
                   </td>
 
+                  <!-- NOMBRE DEL ROL -->
                   <td>
 
                     <div class="rol-info">
 
                       <div class="rol-icon">
-
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <rect
-                            x="3"
-                            y="11"
-                            width="18"
-                            height="10"
-                            rx="2"
-                          ></rect>
-
-                          <path
-                            d="M7 11V7a5 5 0 0 1 10 0v4"
-                          ></path>
-
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8">
+                          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
-
                       </div>
 
-                      <strong>
-                        {{ rol.nombre }}
-                      </strong>
+                      <strong>{{ rol.nombre }}</strong>
 
                     </div>
 
                   </td>
 
+                  <!-- DESCRIPCIÓN -->
                   <td>
 
-                    <span class="descripcion">
-                      Rol del sistema
-                    </span>
+                    @if (esRolProtegido(rol)) {
+                      <span class="descripcion">
+                        Rol principal del sistema
+                      </span>
+                    } @else {
+                      <span class="descripcion">
+                        Rol del sistema
+                      </span>
+                    }
 
                   </td>
 
+                  <!-- ACCIONES -->
                   <td>
 
                     <div class="acciones">
 
-                      <!-- EDITAR -->
+                      @if (esRolProtegido(rol)) {
 
-                      <button
-                        type="button"
-                        class="btn-editar"
-                        title="Editar rol"
-                        (click)="editarRol(rol)"
-                      >
-
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
+                        <!-- ADMIN PROTEGIDO -->
+                        <span
+                          class="rol-protegido"
+                          title="Este rol está protegido"
                         >
-                          <path
-                            d="M12 20h9"
-                          ></path>
 
-                          <path
-                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"
-                          ></path>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect
+                              x="3"
+                              y="11"
+                              width="18"
+                              height="10"
+                              rx="2"
+                            ></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                          </svg>
 
-                        </svg>
+                          <span>Protegido</span>
 
-                      </button>
+                        </span>
 
+                      } @else {
 
-                      <!-- ELIMINAR -->
-
-                      <button
-                        type="button"
-                        class="btn-eliminar"
-                        title="Eliminar rol"
-                        (click)="eliminarRol(rol)"
-                      >
-
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
+                        <!-- EDITAR -->
+                        <button
+                          type="button"
+                          class="btn-editar"
+                          title="Editar rol"
+                          (click)="editarRol(rol)"
                         >
-                          <polyline
-                            points="3 6 5 6 21 6"
-                          ></polyline>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                          </svg>
+                        </button>
 
-                          <path
-                            d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
-                          ></path>
+                        <!-- ELIMINAR -->
+                        <button
+                          type="button"
+                          class="btn-eliminar"
+                          title="Eliminar rol"
+                          (click)="eliminarRol(rol)"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                          </svg>
+                        </button>
 
-                          <path
-                            d="M10 11v6"
-                          ></path>
-
-                          <path
-                            d="M14 11v6"
-                          ></path>
-
-                          <path
-                            d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
-                          ></path>
-
-                        </svg>
-
-                      </button>
+                      }
 
                     </div>
 
@@ -432,10 +289,9 @@
 
 </section>
 
-
 <!-- ==========================================
-     MODAL
-     ========================================== -->
+     MODAL CREAR / EDITAR ROL
+========================================== -->
 
 @if (mostrarModal) {
 
@@ -449,8 +305,7 @@
       (click)="$event.stopPropagation()"
     >
 
-      <!-- HEADER -->
-
+      <!-- HEADER MODAL -->
       <div class="modal-header">
 
         <div>
@@ -477,40 +332,19 @@
           class="modal-close"
           (click)="cerrarModal()"
           [disabled]="guardando"
+          title="Cerrar"
         >
-
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <line
-              x1="18"
-              y1="6"
-              x2="6"
-              y2="18"
-            ></line>
-
-            <line
-              x1="6"
-              y1="6"
-              x2="18"
-              y2="18"
-            ></line>
-
+          <svg viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="18" x2="18" y2="6"></line>
           </svg>
-
         </button>
 
       </div>
 
-
       <!-- FORMULARIO -->
-
-      <form
-        (ngSubmit)="guardarRol()"
-      >
+      <form (ngSubmit)="guardarRol()">
 
         <div class="form-group">
 
@@ -523,36 +357,23 @@
             type="text"
             name="nombreRol"
             [(ngModel)]="nombreRol"
-            placeholder="Ej. ADMIN"
+            placeholder="Ej. VENDEDOR"
             maxlength="50"
             autocomplete="off"
           >
 
-          <span
-            class="field-error"
-            *ngIf="errorFormulario"
-          >
-            {{ errorFormulario }}
-          </span>
-
         </div>
 
-
-        <!-- ERROR -->
-
+        <!-- ERROR DEL FORMULARIO -->
         @if (errorFormulario) {
 
           <div class="form-error">
-
             {{ errorFormulario }}
-
           </div>
 
         }
 
-
-        <!-- FOOTER -->
-
+        <!-- BOTONES -->
         <div class="modal-footer">
 
           <button
@@ -573,29 +394,15 @@
             @if (guardando) {
 
               <span class="button-spinner"></span>
-
               Guardando...
 
             } @else {
 
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"
-                ></path>
-
-                <polyline
-                  points="17 21 17 13 7 13 7 21"
-                ></polyline>
-
-                <polyline
-                  points="7 3 7 8 15 8"
-                ></polyline>
-
+              <svg viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
 
               {{ editando ? 'Guardar cambios' : 'Crear rol' }}
