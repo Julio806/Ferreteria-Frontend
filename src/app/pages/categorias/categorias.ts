@@ -310,56 +310,59 @@ export class Categorias implements OnInit {
 
   }
 
-  // ELIMINAR CATEGORÍA
-  eliminarCategoria(categoria: Categoria): void {
+  // ==========================================
+// ELIMINAR CATEGORÍA
+// ==========================================
 
-    const confirmar = window.confirm(
-      `¿Estás seguro de eliminar la categoría "${categoria.nombre}"?\n\n` +
-      'Esta acción no se puede deshacer.'
-    );
+eliminarCategoria(categoria: Categoria): void {
 
-    if (!confirmar) {
-      return;
-    }
+  const confirmar = window.confirm(
+    `¿Deseas eliminar definitivamente la categoría "${categoria.nombre}"?\n\n` +
+    'Esta acción no se puede deshacer.'
+  );
 
-    this.categoriaService
-      .eliminar(categoria.id)
-      .subscribe({
-
-        next: () => {
-
-          console.log(
-            'Categoría eliminada:',
-            categoria.id
-          );
-
-          this.categoriasOriginales =
-            this.categoriasOriginales.filter(
-              c => c.id !== categoria.id
-            );
-
-          this.buscarCategorias();
-
-        },
-
-        error: (err) => {
-
-          console.error(
-            'Error al eliminar categoría:',
-            err
-          );
-
-          alert(
-            err?.error?.message ??
-            'No se pudo eliminar la categoría.'
-          );
-
-        }
-
-      });
-
+  if (!confirmar) {
+    return;
   }
 
+  this.categoriaService
+    .eliminar(categoria.id)
+    .subscribe({
+
+      next: () => {
+
+        this.categoriasOriginales =
+          this.categoriasOriginales.filter(
+            c => c.id !== categoria.id
+          );
+
+        this.buscarCategorias();
+
+        alert(
+          `La categoría "${categoria.nombre}" fue eliminada correctamente.`
+        );
+
+      },
+
+      error: (err) => {
+
+        console.error(
+          'Error al eliminar categoría:',
+          err
+        );
+
+        const mensaje =
+          err?.error?.message ??
+          err?.error?.detail ??
+          err?.error?.error ??
+          'No se pudo eliminar la categoría.';
+
+        alert(mensaje);
+
+      }
+
+    });
+}
   // VALIDAR CAMPO
   campoInvalido(campo: string): boolean {
 
